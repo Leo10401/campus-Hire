@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #fbfbf9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f2ec;
+  --color-border: #e6e4dd;
+  --color-border-strong: #d4d0c5;
+  --color-ink: #141413;
+  --color-ink-secondary: #5e5d58;
+  --color-ink-muted: #8c8a82;
+  --color-forest: #1e3a2f;
+  --color-forest-hover: #152b22;
+  --color-sage-bg: #ecf5f0;
+  --color-sage-text: #1f6e4b;
+  --color-terracotta: #c25e2a;
+  --color-terracotta-bg: #fbf1eb;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-[#FBFBF9] text-[#141413] antialiased selection:bg-[#1E3A2F]/15 selection:text-[#141413];
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.02em;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A2F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBFBF9];
+  }
+}
+
+@keyframes kinetic-bar {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-kinetic-bar {
+  animation: kinetic-bar 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: center bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-kinetic-bar {
+    animation: none;
+    transform: scaleY(0.75);
+    opacity: 0.85;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
