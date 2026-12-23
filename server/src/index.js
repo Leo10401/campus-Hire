@@ -16,7 +16,9 @@ const PORT = process.env.PORT || 5000;
 app.set('trust proxy', 1);
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: process.env.CLIENT_URL
+      ? [process.env.CLIENT_URL, 'http://localhost:5173']
+      : true,
     credentials: true,
   })
 );
@@ -52,7 +54,11 @@ const start = async () => {
   });
 };
 
-start().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  start().catch((err) => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  });
+}
+
+export default app;
