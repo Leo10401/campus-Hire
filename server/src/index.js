@@ -6,6 +6,9 @@ import { connectDB } from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
 import jobRoutes from './routes/job.routes.js';
 import interviewRoutes from './routes/interview.routes.js';
+import paymentRoutes from './routes/payment.routes.js';
+import scanRoutes from './routes/scan.routes.js';
+import { handleWebhook } from './controllers/payment.controller.js';
 import { apiLimiter, authLimiter, aiLimiter } from './middlewares/rateLimit.middleware.js';
 
 dotenv.config();
@@ -22,6 +25,13 @@ app.use(
     credentials: true,
   })
 );
+// Mount Razorpay webhook BEFORE express.json() so signature verification receives the raw body
+app.post(
+  '/api/payments/webhook',
+  express.raw({ type: 'application/json' }),
+  handleWebhook
+);
+
 app.use(express.json());
 app.use(cookieParser());
 app.use('/api', apiLimiter);
@@ -33,6 +43,8 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/interviews', aiLimiter, interviewRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/scans', aiLimiter, scanRoutes);
 
 // 404 handler for unknown routes
 app.use((_req, res) => {

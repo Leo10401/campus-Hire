@@ -8,6 +8,7 @@ import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import StudentDashboard from './pages/StudentDashboard.jsx';
+import ResumeScannerPage from './pages/ResumeScannerPage.jsx';
 import MockInterviewPage from './pages/MockInterviewPage.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
 import UnauthorizedPage from './pages/UnauthorizedPage.jsx';
@@ -38,6 +39,14 @@ function AppLayout() {
               element={
                 <ProtectedRoute allowedRoles={['student']}>
                   <PageTransition><StudentDashboard /></PageTransition>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/resume-scanner"
+              element={
+                <ProtectedRoute allowedRoles={['student']}>
+                  <PageTransition><ResumeScannerPage /></PageTransition>
                 </ProtectedRoute>
               }
             />

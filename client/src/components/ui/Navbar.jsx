@@ -66,6 +66,9 @@ export default function Navbar() {
               <NavLink to="/student" className={navLinkClass}>
                 Workspace
               </NavLink>
+              <NavLink to="/resume-scanner" className={navLinkClass}>
+                Resume Scanner
+              </NavLink>
               <NavLink to="/interview" className={navLinkClass}>
                 Mock Interview
               </NavLink>
@@ -172,6 +175,9 @@ export default function Navbar() {
               <>
                 <NavLink to="/student" onClick={() => setMenuOpen(false)} className={navLinkClass}>
                   Workspace
+                </NavLink>
+                <NavLink to="/resume-scanner" onClick={() => setMenuOpen(false)} className={navLinkClass}>
+                  Resume Scanner
                 </NavLink>
                 <NavLink to="/interview" onClick={() => setMenuOpen(false)} className={navLinkClass}>
                   Mock Interview

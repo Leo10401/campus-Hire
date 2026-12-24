@@ -19,6 +19,7 @@ const sanitizeUser = (user) => ({
   role: user.role,
   avatar: user.avatar || '',
   authProvider: user.authProvider || 'local',
+  premiumScanCredits: user.premiumScanCredits ?? 0,
   createdAt: user.createdAt,
   updatedAt: user.updatedAt,
 });

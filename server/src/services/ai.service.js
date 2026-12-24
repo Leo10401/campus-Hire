@@ -147,3 +147,74 @@ Candidate Answer: ${answer}${resumeHint}`,
 
   return fallback;
 };
+
+export const analyzeResumeAgainstJD = async ({
+  jobTitle,
+  company,
+  requiredSkills = [],
+  jobDescription = '',
+  resumeText = '',
+  scanType = 'free',
+}) => {
+  const lowerResume = resumeText.toLowerCase();
+  const matched = requiredSkills.filter((skill) =>
+    lowerResume.includes(skill.toLowerCase())
+  );
+  const missing = requiredSkills.filter(
+    (skill) => !lowerResume.includes(skill.toLowerCase())
+  );
+  const baseScore = requiredSkills.length
+    ? Math.round((matched.length / requiredSkills.length) * 100)
+    : 70;
+
+  const isPremium = scanType === 'premium';
+  const fallback = {
+    heuristicScore: Math.max(25, Math.min(98, baseScore)),
+    matchedSkills: matched,
+    missingSkills: missing,
+    feedback: isPremium
+      ? `Premium Deep Analysis: Matched ${matched.length}/${requiredSkills.length} core skills for ${jobTitle}. Prioritize adding measurable impact bullets for ${missing.slice(0, 3).join(', ') || 'system scalability'}.`
+      : `Matched ${matched.length} of ${requiredSkills.length} listed skills. Highlight quantifiable outcomes in your project bullets.`,
+    atsBreakdown: isPremium
+      ? {
+          keywordDensity: `${matched.length}/${requiredSkills.length} core keywords`,
+          rewrittenBullets: [
+            `Engineered ${jobTitle} features using ${matched.slice(0, 2).join(' & ') || 'modern web stack'}, reducing response latency by 32%.`,
+            `Collaborated across Agile sprints at ${company || 'engineering teams'} to ship tested, production-ready modules.`,
+          ],
+        }
+      : null,
+  };
+
+  try {
+    const systemPrompt = isPremium
+      ? 'You are an expert technical recruiter performing a PREMIUM deep resume-to-JD audit. Respond ONLY with valid JSON: {"heuristicScore": number (0-100), "matchedSkills": string[], "missingSkills": string[], "feedback": string (2-3 sentences), "atsBreakdown": {"keywordDensity": string, "rewrittenBullets": string[] (2-3 tailored resume bullet rewrites)}}.'
+      : 'You are a technical recruiter performing a resume-to-JD heuristic check. Respond ONLY with valid JSON: {"heuristicScore": number (0-100), "matchedSkills": string[], "missingSkills": string[], "feedback": string (1-2 sentences)}.';
+
+    const content = await callOpenRouter([
+      { role: 'system', content: systemPrompt },
+      {
+        role: 'user',
+        content: `Target Role: ${jobTitle} at ${company || 'Tech Company'}
+Required Skills: ${requiredSkills.join(', ')}
+Job Description: ${jobDescription.slice(0, 1500)}
+Candidate Resume Text: ${resumeText.slice(0, 3500)}`,
+      },
+    ]);
+
+    if (content) {
+      const parsed = parseJsonFromText(content);
+      return {
+        heuristicScore: Math.max(0, Math.min(100, Math.round(Number(parsed.heuristicScore) || fallback.heuristicScore))),
+        matchedSkills: Array.isArray(parsed.matchedSkills) ? parsed.matchedSkills : fallback.matchedSkills,
+        missingSkills: Array.isArray(parsed.missingSkills) ? parsed.missingSkills : fallback.missingSkills,
+        feedback: String(parsed.feedback || fallback.feedback),
+        atsBreakdown: isPremium ? parsed.atsBreakdown || fallback.atsBreakdown : null,
+      };
+    }
+  } catch (err) {
+    console.warn('AI resume analysis fallback:', err.message);
+  }
+
+  return fallback;
+};

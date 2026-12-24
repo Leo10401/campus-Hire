@@ -14,12 +14,14 @@ const DEMO_USERS = {
     name: 'Aarav Sharma',
     email: 'aarav.student@campushire.edu',
     role: 'student',
+    premiumScanCredits: 0,
   },
   admin: {
     id: 'demo-admin-1',
     name: 'Dr. Meera Nair',
     email: 'placement.officer@campushire.edu',
     role: 'admin',
+    premiumScanCredits: 0,
   },
 };
 
@@ -64,6 +66,16 @@ export function AuthProvider({ children }) {
     return res.data.user;
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    try {
+      const res = await api.get('/auth/me');
+      setUser(res.data.user);
+      return res.data.user;
+    } catch {
+      return null;
+    }
+  }, []);
+
   useEffect(() => {
     setUnauthorizedHandler(() => {
       setUser(null);
@@ -97,9 +109,19 @@ export function AuthProvider({ children }) {
       loginWithEmail,
       registerAccount,
       loginWithGoogle,
+      refreshUser,
       logout,
     }),
-    [user, loading, loginAsDemoRole, loginWithEmail, registerAccount, loginWithGoogle, logout]
+    [
+      user,
+      loading,
+      loginAsDemoRole,
+      loginWithEmail,
+      registerAccount,
+      loginWithGoogle,
+      refreshUser,
+      logout,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
